@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Usha ❤️</title>
+<style>
+body{
+    margin:0;
+    padding:0;
+    height:100vh;
+    overflow:hidden;
+    font-family:'Segoe UI',sans-serif;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    text-align:center;
+    background:black;
+    color:white;
+}
+
+#countdown{
+    font-size:5rem;
+    text-shadow:0 0 20px #fff;
+}
+
+.heart{
+    position:absolute;
+    bottom:-20px;
+    font-size:20px;
+    animation: float 6s linear infinite;
+}
+
+@keyframes float{
+    from{transform:translateY(0);opacity:1;}
+    to{transform:translateY(-110vh);opacity:0;}
+}
+
+button{
+    padding:12px 28px;
+    margin:10px;
+    font-size:18px;
+    border:none;
+    border-radius:30px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+#yes{background:white;color:#c9184a;}
+#no{background:black;color:white;position:absolute;}
+
+#message{
+    margin-top:20px;
+    font-size:20px;
+    max-width:80%;
+}
+
+canvas{
+    position:absolute;
+    top:0;
+    left:0;
+    pointer-events:none;
+    z-index:999;
+}
+</style>
+</head>
+<body>
+
+<div id="countdown">3</div>
+
+<canvas id="fireworks"></canvas>
+
+<script>
+// ===== COUNTDOWN =====
+let count=3;
+const cd=document.getElementById("countdown");
+const timer=setInterval(()=>{
+    count--;
+    if(count===0){
+        clearInterval(timer);
+        startMain();
+    } else { cd.innerHTML=count; }
+},1000);
+
+// ===== MAIN PAGE AFTER COUNTDOWN =====
+function startMain(){
+    document.body.innerHTML=`
+        <h1>Usha, will you be my Valentine? ❤️</h1>
+        <div>
+            <button id="yes" onclick="sayYes()">Yes 💖</button>
+            <button id="no" onmouseover="moveNo()">No 🙈</button>
+        </div>
+        <div id="message" style="margin-top:20px;font-size:20px;"></div>
+        <canvas id="fireworks"></canvas>
+    `;
+
+    initHearts();
+    mouseTrail();
+    initFireworks();
+}
+
+// ===== FLOATING HEARTS =====
+function initHearts(){
+    setInterval(()=>{
+        const heart=document.createElement("div");
+        heart.className="heart";
+        heart.innerHTML="❤️";
+        heart.style.left=Math.random()*100+"vw";
+        heart.style.fontSize=(15+Math.random()*25)+"px";
+        document.body.appendChild(heart);
+        setTimeout(()=>heart.remove(),6000);
+    },300);
+}
+
+// ===== MOUSE HEART TRAIL =====
+function mouseTrail(){
+    document.addEventListener("mousemove",e=>{
+        const heart=document.createElement("div");
+        heart.className="heart";
+        heart.innerHTML="💖";
+        heart.style.left=e.clientX+"px";
+        heart.style.top=e.clientY+"px";
+        heart.style.fontSize="15px";
+        document.body.appendChild(heart);
+        setTimeout(()=>heart.remove(),800);
+    });
+}
+
+// ===== NO BUTTON ESCAPE =====
+function moveNo(){
+    const btn=document.getElementById("no");
+    const x=Math.random()*(window.innerWidth-100);
+    const y=Math.random()*(window.innerHeight-50);
+    btn.style.left=x+"px";
+    btn.style.top=y+"px";
+
+    document.getElementById("message").innerHTML=
+    "Usha 🥺 even if you click 'No', Ahh Bee loves you even more ❤️";
+}
+
+// ===== TYPING EFFECT =====
+function typeWriter(text,id,speed=40){
+    let i=0;
+    const el=document.getElementById(id);
+    const inter=setInterval(()=>{
+        if(i<text.length){
+            el.innerHTML+=text.charAt(i);
+            i++;
+        } else { clearInterval(inter); }
+    },speed);
+}
+
+// ===== YES CLICK =====
+function sayYes(){
+
+    // Formspree auto email
+    fetch("https://formspree.io/f/YOUR_ENDPOINT",{
+        method:"POST",
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+            message:"Usha accepted the Valentine proposal ❤️"
+        })
+    });
+
+    // Show love message
+    document.body.innerHTML=`
+        <h1>You Said YES!!! 💍❤️</h1>
+        <p id="loveText" style="font-size:22px;margin-top:20px;max-width:80%;"></p>
+        <h2 style="margin-top:25px;">Forever Yours,<br>Ahh Bee 💖</h2>
+        <canvas id="fireworks"></canvas>
+    `;
+
+    typeWriter("Usha, you are the most beautiful part of my life. 💕 Thank you for all the support and love. ❤️ No matter we fight but Ahh Bee’s love will always be the most, the truest. Wherever you go, my heart stays with you. 🌹","loveText",40);
+
+    initFireworks();
+}
+
+// ===== FIREWORKS =====
+let fwCanvas, fwCtx, particles=[];
+function initFireworks(){
+    fwCanvas=document.getElementById("fireworks");
+    fwCanvas.width=window.innerWidth;
+    fwCanvas.height=window.innerHeight;
+    fwCtx=fwCanvas.getContext("2d");
+
+    setInterval(()=>{updateFireworks();},30);
+    setInterval(()=>{createFirework();},500);
+}
+
+function createFirework(){
+    const p={x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight,vx:(Math.random()-0.5)*4,vy:(Math.random()-0.5)*4,color:`hsl(${Math.random()*360},100%,50%)`,life:60};
+    particles.push(p);
+}
+
+function updateFireworks(){
+    fwCtx.clearRect(0,0,fwCanvas.width,fwCanvas.height);
+    for(let i=0;i<particles.length;i++){
+        let p=particles[i];
+        p.x+=p.vx;
+        p.y+=p.vy;
+        p.life--;
+        fwCtx.fillStyle=p.color;
+        fwCtx.beginPath();
+        fwCtx.arc(p.x,p.y,3,0,Math.PI*2);
+        fwCtx.fill();
+    }
+    particles=particles.filter(p=>p.life>0);
+}
+</script>
+
+</body>
+</html>
